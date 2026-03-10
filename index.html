@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Story ❤️</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Poppins:wght@400;600&display=swap');
+
+    /* ================= GLOBAL STYLES ================= */
+    body {
+        margin: 0;
+        font-family: 'Poppins', sans-serif;
+        background: linear-gradient(-45deg, #ffe6ea, #ffffff, #ffd0d8, #fff0f3);
+        background-size: 400% 400%;
+        animation: gradientBG 15s ease infinite;
+        overflow-x: hidden;
+        min-height: 100vh;
+    }
+
+    .page {
+        display: none; /* Hidden by default */
+        width: 100vw;
+        min-height: 100vh;
+        animation: fadeInPage 0.8s ease;
+    }
+
+    .flex-center {
+        display: none; /* Will be set to flex via JS */
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        box-sizing: border-box;
+    }
+
+    .floating {
+        position: fixed; /* Changed to fixed so it spans the whole viewport */
+        bottom: -50px;
+        color: #ff4d6d;
+        pointer-events: none;
+        animation: floatUp 6s ease-in-out infinite;
+        opacity: 0.7;
+        z-index: 1;
+    }
+
+    /* ================= TIMELINE & STORY STYLES (Pages 1 & 2) ================= */
+    .title {
+        text-align: center;
+        font-family: 'Dancing Script', cursive;
+        font-size: 55px;
+        margin-top: 40px;
+        color: #ff4d6d;
+        text-shadow: 2px 2px 5px rgba(255, 77, 109, 0.2);
+        animation: fadeDown 1.5s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    /* INCREASED LINE LENGTH HERE: Changed width to 95% and max-width to 1400px */
+    .timeline { position: relative; width: 95%; margin: 120px auto; height: 250px; max-width: 1400px;}
+    .line { width: 100%; height: 6px; background: #ff4d6d; position: absolute; top: 120px; border-radius: 10px; box-shadow: 0 0 10px rgba(255, 77, 109, 0.5); animation: growLine 2s ease forwards; transform-origin: left; }
+    
+    .timeline-heart { position: absolute; width: 40px; height: 40px; background: #ff4d6d; transform: rotate(45deg) scale(0); animation: popIn 0.5s forwards, beat 1.5s infinite 0.5s; box-shadow: 0 0 15px rgba(255, 77, 109, 0.4); z-index: 5;}
+    .timeline-heart:before, .timeline-heart:after { content: ""; width: 40px; height: 40px; background: #ff4d6d; border-radius: 50%; position: absolute; }
+    .timeline-heart:before { top: -20px; }
+    .timeline-heart:after { left: -20px; }
+
+    .h1 { left: 20%; top: 100px; animation-delay: 0.5s, 1s; }
+    .h2 { left: 45%; top: 100px; animation-delay: 1s, 1.5s; }
+    .h3 { left: 70%; top: 100px; animation-delay: 1.5s, 2s; }
+
+    .card { width: 220px; background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(5px); padding: 15px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); position: absolute; text-align: center; opacity: 0; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); animation: fadeUpCard 1s forwards; z-index: 10; }
+    .card:hover { transform: translateY(-15px) scale(1.05) !important; box-shadow: 0 20px 40px rgba(255, 77, 109, 0.25); z-index: 50; }
+    .card img, .card video { width: 100%; border-radius: 10px; outline: none; background: #ffe6ea; }
+    .card p { color: #333; font-weight: 600; margin-bottom: 5px; font-size: 14px; }
+
+    /* Page 1 card positions */
+    .p1-c1 { left: 10%; bottom: 160px; animation-delay: 1s; }
+    .p1-c2 { left: 38%; top: 170px; animation-delay: 1.5s; }
+    .p1-c3 { left: 65%; bottom: 160px; animation-delay: 2s; }
+
+    /* Page 2 card positions */
+    .p2-c1 { left: 10%; top: 170px; animation-delay: 1s; }
+    .p2-c2 { left: 38%; bottom: 160px; animation-delay: 1.5s; }
+    .p2-c3 { left: 65%; top: 170px; animation-delay: 2s; }
+
+    .arrow { position: absolute; right: -30px; top: 95px; font-size: 50px; cursor: pointer; color: #ff4d6d; text-shadow: 0 5px 15px rgba(255, 77, 109, 0.4); animation: arrowMove 1.5s infinite; transition: transform 0.3s ease; z-index: 20; }
+    .arrow:hover { transform: scale(1.2); }
+
+    .quiz-prompt { text-align: center; margin-top: 120px; padding: 0 20px; opacity: 0; animation: fadeUp 1s forwards 2.5s; position: relative; z-index: 10; }
+    .quiz-prompt p { color: #ff4d6d; font-size: 24px; font-family: 'Dancing Script', cursive; margin: 0 auto 20px auto; max-width: 600px; }
+    .btn-container { text-align: center; position: relative; z-index: 10; margin-bottom: 60px; }
+    .start-btn { background: linear-gradient(45deg, #ff4d6d, #ff7089); color: white; border: none; padding: 15px 45px; font-size: 20px; font-weight: 600; font-family: 'Poppins', sans-serif; border-radius: 30px; cursor: pointer; box-shadow: 0 8px 20px rgba(255, 77, 109, 0.4); transition: all 0.3s ease; opacity: 0; animation: fadeUp 1s forwards 3s, pulseBtn 2s infinite 4s; }
+    .start-btn:hover { transform: translateY(-5px) scale(1.1); box-shadow: 0 15px 25px rgba(255, 77, 109, 0.6); }
+
+    /* ================= QUIZ STYLES ================= */
+    .quiz-container { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px); padding: 40px; border-radius: 20px; border: 2px solid white; box-shadow: 0 15px 35px rgba(255, 77, 109, 0.15); text-align: center; max-width: 450px; width: 90%; animation: popUp 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative; z-index: 10; }
+    .quiz-container h2 { color: #ff4d6d; font-size: 22px; margin-bottom: 30px; line-height: 1.4; }
+    .options { display: flex; flex-direction: column; gap: 15px; }
+    .opt-btn { background: white; color: #ff4d6d; border: 2px solid #ff4d6d; padding: 15px; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1); font-family: 'Poppins', sans-serif; line-height: 1.5;}
+    .opt-btn:hover { background: #ffe6ea; transform: translateY(-3px); box-shadow: 0 5px 15px rgba(255, 77, 109, 0.2); }
+    .opt-btn.correct { background: #4caf50 !important; color: white !important; border-color: #4caf50 !important; transform: scale(1.05); box-shadow: 0 10px 20px rgba(76, 175, 80, 0.4); }
+    .opt-btn.wrong { background: #ffcccb !important; color: red !important; border-color: red !important; animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
+    .next-btn { background: linear-gradient(45deg, #ff4d6d, #ff7089); color: white; border: none; padding: 15px 40px; font-size: 18px; font-weight: 600; font-family: 'Poppins', sans-serif; border-radius: 30px; cursor: pointer; box-shadow: 0 8px 20px rgba(255, 77, 109, 0.4); transition: all 0.3s ease; margin-top: 30px; display: none; animation: fadeUp 0.5s ease forwards; position: relative; z-index: 10; }
+    .next-btn:hover { transform: translateY(-3px) scale(1.05); box-shadow: 0 12px 25px rgba(255, 77, 109, 0.6); }
+    .sparkle { position: absolute; font-size: 20px; pointer-events: none; z-index: 50; animation: blast 1s ease-out forwards; }
+
+    /* ================= FINAL MESSAGE STYLES ================= */
+    .top-message { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(5px); color: #ff4d6d; padding: 20px 30px; border-radius: 15px; margin-bottom: 60px; font-size: 17px; font-weight: 500; max-width: 450px; line-height: 1.6; animation: fadeDown 1s ease forwards, floatBox 4s ease-in-out infinite; z-index: 5; border: 2px solid white; box-shadow: 0 10px 25px rgba(255, 77, 109, 0.15); text-align: center;}
+    .scene { position: relative; width: 300px; height: 200px; perspective: 1000px; animation: fadeUp 1s ease 0.5s forwards; opacity: 0; z-index: 10; }
+    .envelope-wrapper { width: 100%; height: 100%; position: relative; transition: transform 0.8s ease; animation: hoverEnvelope 3s ease-in-out infinite alternate 1.5s; }
+    .envelope { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #ff4d6d; border-radius: 10px; box-shadow: 0 15px 35px rgba(255, 77, 109, 0.4); overflow: hidden; }
+    .envelope::before, .envelope::after { content: ""; position: absolute; bottom: 0; z-index: 2; }
+    .envelope::before { border-left: 150px solid transparent; border-right: 150px solid transparent; border-bottom: 100px solid #ff7089; left: 0; }
+    .envelope::after { border-top: 100px solid transparent; border-bottom: 100px solid transparent; border-left: 150px solid #ff5c7a; left: 0; }
+    .top-flap { position: absolute; top: 0; left: 0; width: 0; height: 0; border-left: 150px solid transparent; border-right: 150px solid transparent; border-top: 110px solid #e63950; transform-origin: top; transition: transform 0.6s ease-in-out 0.2s; z-index: 3; }
+    
+    .envelope-heart { position: absolute; top: 50%; left: 50%; width: 50px; height: 50px; background: white; transform: translate(-50%, -50%) rotate(45deg); cursor: pointer; z-index: 4; transition: opacity 0.4s ease, transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 5px 15px rgba(255, 77, 109, 0.5); animation: heartPulse 1.5s infinite; }
+    .envelope-heart::before, .envelope-heart::after { content: ""; width: 50px; height: 50px; background: white; border-radius: 50%; position: absolute; }
+    .envelope-heart::before { top: -25px; left: 0; }
+    .envelope-heart::after { left: -25px; top: 0; }
+    .envelope-heart:hover { transform: translate(-50%, -50%) rotate(45deg) scale(1.15); }
+
+    .letter { position: absolute; top: 10px; left: 10px; width: 280px; height: 180px; background: #fff9fa; border-radius: 8px; padding: 15px; box-sizing: border-box; transition: all 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55); z-index: 1; transform: translateY(0); overflow: hidden; border: 1px solid #ffe6ea; }
+    .letter-text { color: #333; font-size: 14px; line-height: 1.5; text-align: left; opacity: 0; transition: opacity 0.6s ease 1.2s; font-family: 'Dancing Script', cursive; }
+    .letter-text h2 { font-family: 'Poppins', sans-serif; color: #ff4d6d; font-size: 22px; margin-top: 0; text-shadow: 1px 1px 2px rgba(255, 77, 109, 0.1); }
+
+    .scene.open .envelope-wrapper { animation: none; transform: translateY(20px); }
+    .scene.open .top-flap { transform: rotateX(180deg); z-index: 0; }
+    .scene.open .envelope-heart { opacity: 0; pointer-events: none; }
+    .scene.open .letter { position: fixed; top: 50% !important; left: 50% !important; transform: translate(-50%, -50%) scale(1); width: 90vw; height: 80vh; max-width: 600px; z-index: 200; box-shadow: 0 20px 60px rgba(0,0,0,0.3); padding: 40px; overflow-y: auto; }
+    .scene.open .letter-text { opacity: 1; font-size: 24px; line-height: 1.6; }
+
+    /* ================= ANIMATIONS ================= */
+    @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    @keyframes fadeInPage { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes fadeDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes popUp { from { opacity: 0; transform: scale(0.9) translateY(30px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    @keyframes popIn { from { transform: rotate(45deg) scale(0); opacity: 0; } to { transform: rotate(45deg) scale(1); opacity: 1; } }
+    @keyframes beat { 0%, 100% { transform: rotate(45deg) scale(1); } 50% { transform: rotate(45deg) scale(1.15); box-shadow: 0 0 25px rgba(255, 77, 109, 0.6); } }
+    @keyframes growLine { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @keyframes fadeUpCard { to { opacity: 1; transform: translateY(0); } }
+    @keyframes arrowMove { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(15px); } }
+    @keyframes floatUp { 0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0.8; } 50% { transform: translateY(-500px) translateX(20px) rotate(20deg); } 100% { transform: translateY(-1000px) translateX(-20px) rotate(-20deg); opacity: 0; } }
+    @keyframes shake { 10%, 90% { transform: translate3d(-2px, 0, 0); } 20%, 80% { transform: translate3d(4px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-6px, 0, 0); } 40%, 60% { transform: translate3d(6px, 0, 0); } }
+    @keyframes blast { 0% { transform: translate(0, 0) scale(0.5); opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(1.5); opacity: 0; } }
+    @keyframes pulseBtn { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    @keyframes floatBox { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    @keyframes hoverEnvelope { 0% { transform: translateY(0); } 100% { transform: translateY(-15px); } }
+    @keyframes heartPulse { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,0.8); } 70% { box-shadow: 0 0 0 15px rgba(255,255,255,0); } 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); } }
+</style>
+</head>
+<body>
+
+    <div id="page1" class="page" style="display: block;">
+        <h1 class="title">Our Story ❤️</h1>
+        <div class="timeline">
+            <div class="line"></div>
+            <div class="timeline-heart h1"></div>
+            <div class="timeline-heart h2"></div>
+            <div class="timeline-heart h3"></div>
+
+            <div class="card p1-c1" style="transform: translateY(20px);">
+                <video src="vedio1.mp4" controls autoplay muted loop></video>
+                <p>This is how it begins ✨</p>
+            </div>
+            <div class="card p1-c2" style="transform: translateY(20px);">
+                <img src="photo2.jpeg" alt="Memory">
+                <p>this is our first meeting ❤️</p>
+            </div>
+            <div class="card p1-c3" style="transform: translateY(20px);">
+                <img src="photo3.jpeg" alt="Memory">
+                <p>Some ups and Downs 🫠</p>
+            </div>
+            <div class="arrow" onclick="goToPage('page2', false)">➜</div>
+        </div>
+    </div>
+
+    <div id="page2" class="page">
+        <h1 class="title">The Journey Continues ❤️</h1>
+        <div class="timeline">
+            <div class="line"></div>
+            <div class="timeline-heart h1"></div>
+            <div class="timeline-heart h2"></div>
+            <div class="timeline-heart h3"></div>
+
+            <div class="card p2-c1" style="transform: translateY(20px);">
+                <img src="photo4.jpeg" alt="Memory 4">
+                <p>Fresh and New start🥰🥰😌 <br> With a Soft Launch</p>
+            </div>
+            <div class="card p2-c2" style="transform: translateY(20px);">
+                <video src="video2.mp4" controls autoplay muted loop></video>
+                <p>Some sweet memories 🥰😌</p>
+            </div>
+            <div class="card p2-c3" style="transform: translateY(20px);">
+                <img src="photo6.jpeg" alt="Memory 6">
+                <p>So many more to come!</p>
+            </div>
+        </div>
+        <div class="quiz-prompt">
+            <p>Are you ready for a test of our love? Let's see how much you know about us! ✨</p>
+        </div>
+        <div class="btn-container">
+            <button class="start-btn" onclick="goToPage('page3', true)">Start Quiz 🎯</button>
+        </div>
+    </div>
+
+    <div id="page3" class="page flex-center">
+        <div class="quiz-container">
+            <h2>what was the reason i gave u for our first audio call ?</h2>
+            <div class="options">
+                <button class="opt-btn" onclick="checkAnswer(event, this, false, 'q1', 'nextBtn1')">i want to talk to u</button>
+                <button class="opt-btn" onclick="checkAnswer(event, this, true, 'q1', 'nextBtn1')">I want to listen ur haryanvi accent </button>
+                <button class="opt-btn" onclick="checkAnswer(event, this, false, 'q1', 'nextBtn1')">we decide to do that</button>
+                <button class="opt-btn" onclick="checkAnswer(event, this, false, 'q1', 'nextBtn1')">i am dying for talking to u</button>
+            </div>
+        </div>
+        <button id="nextBtn1" class="next-btn" onclick="goToPage('page4', true)">Next Question ➜</button>
+    </div>
+
+    <div id="page4" class="page flex-center">
+        <div class="quiz-container">
+            <h2>define me in one word ?</h2>
+            <div class="options">
+                <button class="opt-btn" onclick="checkAnswer(event, this, false, 'q2', 'nextBtn2')">smart </button>
+                <button class="opt-btn" onclick="checkAnswer(event, this, false, 'q2', 'nextBtn2')">handsome</button>
+                <button class="opt-btn" onclick="checkAnswer(event, this, false, 'q2', 'nextBtn2')">attractive</button>
+                <button class="opt-btn" onclick="checkAnswer(event, this, true, 'q2', 'nextBtn2')">All of the above</button>
+            </div>
+        </div>
+        <button id="nextBtn2" class="next-btn" onclick="goToPage('page5', true)">Next Question ➜</button>
+    </div>
+
+    <div id="page5" class="page flex-center">
+        <div class="quiz-container">
+            <h2>what is my favourite thing that i like the most about u ???</h2>
+            <div class="options">
+                <button class="opt-btn" onclick="checkAnswer(event, this, false, 'q3', 'nextBtn3')">your smile</button>
+                <button class="opt-btn" onclick="checkAnswer(event, this, false, 'q3', 'nextBtn3')">your eyes</button>
+                <button class="opt-btn" onclick="checkAnswer(event, this, true, 'q3', 'nextBtn3')">every part of your body🤭😋😋😚, whole u and specially your boobs🤭🤭🫣🫣</button>
+                <button class="opt-btn" onclick="checkAnswer(event, this, false, 'q3', 'nextBtn3')">your face</button>
+            </div>
+        </div>
+        <button id="nextBtn3" class="next-btn" onclick="goToPage('page6', true)">Here is your result ✨</button>
+    </div>
+
+    <div id="page6" class="page flex-center">
+        <div class="top-message">
+            "Kya hi jarurat hai apan ko test ki...😚😚😋😋 you know me very well😁😁, I know you very well. We can't live without each other! ✨😏😏😘😘❤️"
+        </div>
+
+        <div class="scene" id="mailScene">
+            <div class="envelope-wrapper">
+                <div class="envelope">
+                    <div class="letter" id="letter">
+                        <div class="letter-text">
+                            <h2>My Love Jahanvi,</h2>
+                            <p>Thank u for begin with me every time, without u i cant imagine a single second now your every breath matters to me your every feeling matters to me....🥰🥰 i feel very safe very myself with u and u know what the best part is this all is incomplete wothout u 😊😊🥺🥺, in short u r the one who comepletes me!!!! u make me a boy to a man, u build my version which i can never achieve by myself🥺🥺🥺🫶🫶🫶..!!!!</p>
+                            <p>u are my constant joy😊😊, my safe place😏😏, and the best part of every single day.😘😘❤️</p>
+                            <p>I am so incredibly lucky that i have u 🫣🫣🫣and our stories intertwined🫶🫶🫶. Let’s keep writing beautiful chapters together, forever.😘🫶💋💋</p>
+                            <p style="text-align: right; margin-top: 40px; font-weight: bold; font-family: 'Poppins', sans-serif; font-size: 18px; color: #ff4d6d;">HAPPY 5th anniversary baby jaanu😘😘💋💋😋😚!!!!! <br>I always love you love jaanu sweetu 🫶😘😘😘😘🫶💋💋</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="top-flap"></div>
+                <div class="envelope-heart" onclick="openMessage()"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Navigation Logic ---
+        function goToPage(pageId, isFlex) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+            // Show target page
+            let target = document.getElementById(pageId);
+            target.style.display = isFlex ? 'flex' : 'block';
+            window.scrollTo(0, 0); // Reset scroll position
+        }
+
+        // --- Quiz Logic ---
+        let answeredStatus = { q1: false, q2: false, q3: false };
+
+        function checkAnswer(event, button, isCorrect, questionId, nextBtnId) {
+            if (answeredStatus[questionId]) return; // Prevent multiple clicks on the same question
+            answeredStatus[questionId] = true;
+
+            if (isCorrect) {
+                button.classList.add('correct');
+                fireSparkles(event.clientX, event.clientY);
+            } else {
+                button.classList.add('wrong');
+            }
+            document.getElementById(nextBtnId).style.display = 'block';
+        }
+
+        function fireSparkles(x, y) {
+            for (let i = 0; i < 12; i++) {
+                let spark = document.createElement("div");
+                spark.className = "sparkle";
+                spark.innerText = "✨";
+                spark.style.left = x + "px";
+                spark.style.top = y + "px";
+                spark.style.setProperty('--tx', (Math.random() - 0.5) * 200 + 'px');
+                spark.style.setProperty('--ty', (Math.random() - 0.5) * 200 + 'px');
+                document.body.appendChild(spark);
+                setTimeout(() => spark.remove(), 1000);
+            }
+        }
+
+        // --- Final Envelope Logic ---
+        function openMessage() {
+            const scene = document.getElementById('mailScene');
+            scene.classList.add('open');
+            createHeartBurst();
+        }
+
+        function createHeartBurst() {
+            for(let i=0; i<30; i++) {
+                setTimeout(() => {
+                    let heart = document.createElement("div");
+                    heart.innerHTML = ["❤️", "✨", "💕"][Math.floor(Math.random()*3)];
+                    heart.style.position = "fixed";
+                    heart.style.left = "50vw"; 
+                    heart.style.top = "50vh";
+                    heart.style.fontSize = (Math.random() * 25 + 20) + "px";
+                    heart.style.zIndex = "300";
+                    heart.style.pointerEvents = "none";
+                    heart.style.transition = "all 2s cubic-bezier(0.25, 1, 0.5, 1), opacity 2s ease-out";
+                    heart.style.opacity = "1";
+                    document.body.appendChild(heart);
+                    
+                    setTimeout(() => {
+                        let xMove = (Math.random() * 120 - 60) + "vw";
+                        let yMove = (Math.random() * 120 - 60) + "vh";
+                        heart.style.transform = `translate(${xMove}, ${yMove}) rotate(${Math.random() * 360}deg) scale(${Math.random() + 0.5})`;
+                        heart.style.opacity = "0";
+                    }, 50);
+
+                    setTimeout(() => heart.remove(), 2000);
+                }, i * 30); 
+            }
+        }
+
+        // --- Global Floating Hearts ---
+        setInterval(()=>{
+            let heart = document.createElement("div");
+            heart.className = "floating";
+            heart.innerHTML = ["❤️", "✨", "💕"][Math.floor(Math.random()*3)];
+            heart.style.left = Math.random() * 100 + "vw";
+            heart.style.animationDuration = (Math.random() * 3 + 4) + "s";
+            heart.style.fontSize = (Math.random() * 15 + 15) + "px";
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 6000);
+        }, 700); // Unified interval speed
+    </script>
+</body>
+</html>
